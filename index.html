@@ -192,7 +192,8 @@ section.guide[hidden]{display:none}
       { title: 'Three different charts', base: 'pfm_guide_charts' }, { title: 'Expenses / Income', base: 'pfm_guide_compare' } ],
       file: (it, l, m) => `${it.base}${l === 'ka' ? '_ka' : ''}${m === 'dark' ? '_dark' : ''}` },
     { key: 'accounts', name: 'Accounts guide', desc: 'Hiding, reordering and showing accounts on the list widget', langs: true, items: [
-      { title: 'Empty accounts hidden', base: 'accounts_autohide', tag: 'List widget', enOnly: true }, { title: 'Drag to hide', base: 'accounts_drag_to_hide', tag: 'List widget', enOnly: true },
+      { title: 'Empty accounts hidden', base: 'accounts_autohide', tag: 'List widget', enOnly: true },
+      /* temporarily hidden: { title: 'Drag to hide', base: 'accounts_drag_to_hide', tag: 'List widget', enOnly: true }, */
       { title: 'Edit accounts', base: 'accounts_edit', tag: 'List widget' } ],
       file: (it, l, m) => `${it.base}${l === 'ka' ? '_ka' : ''}_${m}` },
   ];

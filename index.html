@@ -206,6 +206,7 @@ section.guide[hidden]{display:none}
   const size = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
   const variants = (g, it) => (g.langs && !(it && it.enOnly) ? ['en', 'ka'] : ['en']).flatMap(l => (it && it.lightOnly ? ['light'] : ['light', 'dark']).map(m => [l, m]));
   const inStyle = (it, st = S.style) => !it.styles || it.styles.includes(st);
+  const vurl = p => p + '?v=' + (SIZES[p] || 0);   // cache-busting: a changed file gets a new URL, so browsers never show an old preview
   const files = (gs, fmts, sts = [S.style]) => sts.flatMap(st => gs.flatMap(g => g.items.filter(it => inStyle(it, st)).flatMap(it => variants(g, it).flatMap(([l, m]) => fmts.map(f => ({ g, st, p: path(g, it, l, m, f, st), f }))))));
   const total = list => list.reduce((a, x) => a + (SIZES[x.p] || 0), 0);
   const fmtsOf = k => k === 'both' ? ['mp4', 'lottie'] : [k];
@@ -242,7 +243,7 @@ section.guide[hidden]{display:none}
       const upd = () => {
         c.hidden = !inStyle(it);
         const src = path(g, it, S.lang, S.mode, 'mp4');
-        if (v.getAttribute('src') !== src) { v.setAttribute('src', src); v.play?.().catch(() => {}); }
+        if (v.getAttribute('src') !== vurl(src)) { v.setAttribute('src', vurl(src)); v.play?.().catch(() => {}); }
         c.classList.toggle('dark', S.mode === 'dark');
         tags.innerHTML = [STYLES[S.style], it.tag, g.langs && !it.enOnly ? (S.lang === 'ka' ? 'Georgian' : 'English') : null, it.lightOnly ? 'Light only' : S.mode === 'dark' ? 'Dark' : 'Light', (DUR[src] || 0).toFixed(1) + ' s'].filter(Boolean).map(t => `<span>${t}</span>`).join('');
         acts.innerHTML = ''; fileButtons(g, it).forEach(b => acts.appendChild(b));
@@ -305,7 +306,7 @@ section.guide[hidden]{display:none}
     if (!inStyle(it)) { closeLb(); return; }
     lbCur = [g, it]; if (lb.hidden) lastFocus = document.activeElement;
     const src = path(g, it, S.lang, S.mode, 'mp4');
-    if (lbv.getAttribute('src') !== src) { lbv.setAttribute('src', src); lbv.play?.().catch(() => {}); }
+    if (lbv.getAttribute('src') !== vurl(src)) { lbv.setAttribute('src', vurl(src)); lbv.play?.().catch(() => {}); }
     lb.classList.toggle('dark', S.mode === 'dark');
     document.getElementById('lbTitle').textContent = it.title;
     document.getElementById('lbTags').innerHTML = [g.name, STYLES[S.style], it.tag, g.langs && !it.enOnly ? (S.lang === 'ka' ? 'Georgian' : 'English') : null, it.lightOnly ? 'Light only' : S.mode === 'dark' ? 'Dark' : 'Light', (DUR[src] || 0).toFixed(1) + ' s'].filter(Boolean).map(t => `<span>${t}</span>`).join('');
@@ -333,7 +334,7 @@ section.guide[hidden]{display:none}
     const r = await dl.save({ filename, data: blob });
     if (r.status === 'saved') toast(`Saved ${filename}`);
   }
-  async function saveOne(p) { const blob = await (await fetch(p)).blob(); await save(p.split('/').pop(), blob); }
+  async function saveOne(p) { const blob = await (await fetch(vurl(p))).blob(); await save(p.split('/').pop(), blob); }
   async function saveZip(gs, k, sts = [S.style]) {
     const label = { mp4: 'MP4', lottie: 'Lottie', both: 'MP4 + Lottie' }[k] + (sts.length > 1 ? ', all styles' : ` (${STYLES[sts[0]]})`);
     const name = gs.length > 1 ? 'TBC guide animations' : gs[0].name;
@@ -341,7 +342,7 @@ section.guide[hidden]{display:none}
     toast(`Collecting ${list.length} files…`, 0);
     for (let i = 0; i < list.length; i += 6) {
       await Promise.all(list.slice(i, i + 6).map(async x => {
-        const blob = await (await fetch(x.p)).blob();
+        const blob = await (await fetch(vurl(x.p))).blob();
         zip.file(`${name}/${STYLES[x.st]}/${gs.length > 1 ? x.g.name + '/' : ''}${FMT[x.f].label}/${x.p.split('/').pop()}`, blob);
         done++; toast(`Collecting files… ${done} / ${list.length}`, done / list.length * .9);
       }));
